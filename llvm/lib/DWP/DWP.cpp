@@ -848,8 +848,11 @@ Error write(DWPWriter &Out, ArrayRef<std::string> Inputs,
         uint32_t SectionIndex = 0;
         for (auto &Section : Obj.sections()) {
           if (SectionIndex == Index) {
+            Expected<StringRef> NameOrErr = Section.getName();
+            if (!NameOrErr)
+              return NameOrErr.takeError();
             if (Error Err = sectionOverflowErrorOrWarning(
-                    OldOffset, ContributionOffsets[Index], *Section.getName(),
+                    OldOffset, ContributionOffsets[Index], *NameOrErr,
                     OverflowOptValue, AnySectionOverflow))
               return Err;
           }
